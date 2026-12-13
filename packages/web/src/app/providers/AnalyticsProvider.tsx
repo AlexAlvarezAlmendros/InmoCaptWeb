@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import {
+  excludeThisDevice,
   getRouteInfo,
   identify,
   installErrorTracking,
@@ -38,6 +39,12 @@ export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
   useEffect(() => {
     installErrorTracking();
   }, []);
+
+  // Las cuentas de administración son tráfico interno: este navegador deja
+  // de medirse a partir de la siguiente carga de página.
+  useEffect(() => {
+    if (isAdmin) excludeThisDevice();
+  }, [isAdmin]);
 
   // Identidad: se envía una sola vez por usuario y carga de página.
   useEffect(() => {

@@ -2,27 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://inmocapt.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-08-18</lastmod>
+  </url>
+  <url>
+    <loc>https://inmocapt.com/pricing</loc>
+    <lastmod>2026-08-18</lastmod>
   </url>
   <url>
     <loc>https://inmocapt.com/legal/aviso-legal</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <lastmod>2026-02-20</lastmod>
   </url>
   <url>
     <loc>https://inmocapt.com/legal/privacidad</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <lastmod>2026-08-11</lastmod>
   </url>
   <url>
     <loc>https://inmocapt.com/legal/cookies</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <lastmod>2026-08-11</lastmod>
   </url>
   <url>
     <loc>https://inmocapt.com/legal/terminos</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <lastmod>2026-02-20</lastmod>
   </url>
 </urlset>

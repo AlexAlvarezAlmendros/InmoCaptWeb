@@ -193,7 +193,7 @@ export function InteractiveDemo() {
                 clipRule="evenodd"
               />
             </svg>
-            https://www.inmocapt.com/
+            https://inmocapt.com/
             {view === "dashboard" ? "dashboard" : `lists/${selectedList.id}`}
           </div>
         </div>

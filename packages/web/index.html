@@ -1,20 +1,6 @@
 <!doctype html>
 <html lang="es">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=AW-17965718683"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "AW-17965718683");
-    </script>
-
     <!-- Umami — analítica self-hosted (pageviews, eventos, replays y heatmaps) -->
     <script>
       (function () {
@@ -79,6 +65,15 @@
           return;
         }
 
+        // Tráfico interno: un navegador con "umami.disabled" no se mide (es la
+        // misma clave que respeta el tracker de Umami). Las cuentas de
+        // administración la activan solas al entrar; ver docs/ANALYTICS.md.
+        var disabled = false;
+        try {
+          disabled = !!window.localStorage.getItem("umami.disabled");
+        } catch (e) {}
+        if (disabled && !forced) return;
+
         function inject(src, attrs) {
           var el = document.createElement("script");
           el.async = true;
@@ -117,7 +112,11 @@
     />
     <meta name="author" content="InmoCapt" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://inmocapt.com/" />
+    <!--
+      Sin etiqueta canonical fija: este HTML se sirve en todas las rutas, y un
+      canonical a la home aquí hacía que Google tratase /pricing como un
+      duplicado de la home. Cada página pública lo declara con useSEO().
+    -->
 
     <!-- Open Graph / Facebook / WhatsApp / LinkedIn / Telegram -->
     <meta property="og:type" content="website" />
@@ -186,17 +185,15 @@
         "url": "https://inmocapt.com",
         "offers": {
           "@type": "Offer",
-          "category": "Suscripción mensual"
+          "price": "29",
+          "priceCurrency": "EUR",
+          "category": "Suscripción mensual",
+          "url": "https://inmocapt.com/pricing"
         },
         "author": {
           "@type": "Organization",
           "name": "InmoCapt",
           "url": "https://inmocapt.com"
-        },
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.8",
-          "reviewCount": "3"
         }
       }
     </script>

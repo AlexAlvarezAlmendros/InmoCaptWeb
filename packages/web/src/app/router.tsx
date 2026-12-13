@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import { LandingPage } from "@/pages/Landing";
 import { PricingPage } from "@/pages/Pricing";
+import { NotFoundPage } from "@/pages/NotFound";
 import { DashboardPage } from "@/pages/Dashboard";
 import { ListDetailPage } from "@/pages/ListDetail";
 import { SubscriptionsPage } from "@/pages/Subscriptions";
@@ -70,6 +71,9 @@ export function AppRouter() {
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="maintenance" element={<AdminMaintenancePage />} />
       </Route>
+
+      {/* Cualquier otra URL: 404 con noindex */}
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

@@ -19,6 +19,15 @@ InmoCapt envía su analítica a la instancia autoalojada de Umami en
 - **Solo produce datos en `inmocapt.com` y `www.inmocapt.com`.** En local, en
   previews de Vercel o en cualquier otro host no se carga nada.
   Para depurar desde otro host: `localStorage.setItem("umami.force", "1")`.
+- **No mide el tráfico interno.** Un navegador con `umami.disabled` en
+  `localStorage` no carga ni el tracker ni el grabador. Las cuentas de
+  administración lo activan solas al entrar (`excludeThisDevice()` en
+  `AnalyticsProvider`), así que desde la siguiente carga ese navegador deja de
+  contar. Para cualquier otro navegador tuyo (móvil, incógnito con sesión de
+  agente de prueba…): `localStorage.setItem("umami.disabled", "1")`. Para
+  volver a medirte: `localStorage.removeItem("umami.disabled")` y, si vas a
+  entrar como admin, `localStorage.setItem("umami.force", "1")` para que no se
+  vuelva a activar.
 - **Respeta _Do Not Track_.** Si el navegador lo activa no se carga ni el
   tracker ni el grabador de sesiones (`recorder.js` no soporta la opción de
   forma nativa, por eso se comprueba antes de inyectarlo).

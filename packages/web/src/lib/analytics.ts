@@ -234,6 +234,28 @@ export function identify(id: string | null, data?: EventData): void {
   });
 }
 
+// ─── Tráfico interno ──────────────────────────────────────────────────
+
+/** Clave que respetan el cargador de `index.html` y el propio tracker de Umami. */
+const DISABLED_KEY = "umami.disabled";
+/** Fuerza la analítica para depurar (ver `index.html`). */
+const FORCE_KEY = "umami.force";
+
+/**
+ * Marca este navegador como tráfico interno: a partir de la siguiente carga
+ * no se cargan ni el tracker ni el grabador de sesiones. Se usa con las
+ * cuentas de administración para que no inflen las métricas. No hace nada
+ * si la analítica está forzada para depurar.
+ */
+export function excludeThisDevice(): void {
+  try {
+    if (localStorage.getItem(FORCE_KEY) === "1") return;
+    localStorage.setItem(DISABLED_KEY, "1");
+  } catch {
+    /* localStorage puede no estar disponible */
+  }
+}
+
 // ─── Rutas ────────────────────────────────────────────────────────────
 
 /** Zona funcional de la app a la que pertenece una ruta. */

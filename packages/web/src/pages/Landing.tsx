@@ -2,6 +2,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui";
 import { InteractiveDemo } from "@/components/landing/InteractiveDemo";
+import { Faq } from "@/components/landing/Faq";
 import { useSEO } from "@/hooks/useSEO";
 import { useScrollDepth } from "@/hooks/useScrollDepth";
 import { track } from "@/lib/analytics";
@@ -14,7 +15,7 @@ export function LandingPage() {
   useSEO({
     title: "InmoCapt — Captación de particulares para agentes inmobiliarios",
     description:
-      "Accede a listados actualizados de propietarios que venden sin intermediarios. Contactos directos, gestión de captaciones y notificaciones por zona. Herramienta profesional para agentes inmobiliarios.",
+      "Teléfonos de propietarios particulares que venden sin agencia, organizados por zonas. Prueba gratis 7 días con 3 contactos, sin tarjeta. Planes desde 29 €/mes.",
     canonical: "https://inmocapt.com/",
   });
 
@@ -54,7 +55,7 @@ export function LandingPage() {
               Precios
             </Link>
             <Button onClick={handleGetStarted("header")}>
-              {isAuthenticated ? "Ir al panel" : "Empezar ahora"}
+              {isAuthenticated ? "Ir al panel" : "Probar gratis"}
             </Button>
           </div>
         </nav>
@@ -67,6 +68,13 @@ export function LandingPage() {
           className="mx-auto max-w-7xl px-4 py-12 sm:py-20 sm:px-6 lg:px-8"
         >
           <div className="text-center">
+            <p className="mb-6 inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent">
+              <span>Prueba gratis 7 días</span>
+              <span aria-hidden="true">·</span>
+              <span>sin tarjeta</span>
+              <span aria-hidden="true">·</span>
+              <span>3 contactos incluidos</span>
+            </p>
             <h1
               id="hero-heading"
               className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl md:text-6xl"
@@ -76,15 +84,28 @@ export function LandingPage() {
               para agentes inmobiliarios
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600 dark:text-slate-400">
-              Accede a listados actualizados de propietarios que venden sin
-              intermediarios. Contactos directos, gestión de estados y
-              notificaciones por zona. La herramienta profesional que necesitas.
+              Teléfonos de propietarios que venden su piso sin agencia,
+              organizados por zonas. Revela solo los que encajan con tu
+              cartera, lleva el seguimiento de cada llamada y recibe un aviso
+              cuando entren inmuebles nuevos.
             </p>
-            <div className="mt-10 flex items-center justify-center">
+            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button size="lg" variant="accent" onClick={handleGetStarted("hero")}>
-                Empezar ahora
+                {isAuthenticated ? "Ir al panel" : "Probar gratis 7 días"}
               </Button>
+              <Link
+                to="/pricing"
+                onClick={() => track("landing_pricing_click", { location: "hero" })}
+                className="inline-flex h-12 items-center px-4 text-sm font-medium text-primary hover:underline dark:text-slate-200"
+              >
+                Ver planes y precios
+              </Link>
             </div>
+            {!isAuthenticated && (
+              <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+                Sin tarjeta. Al terminar la prueba decides si sigues.
+              </p>
+            )}
           </div>
 
           {/* Interactive Demo */}
@@ -105,14 +126,14 @@ export function LandingPage() {
               id="features-heading"
               className="text-center text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl"
             >
-              ¿Cómo funciona la captación de particulares?
+              Así funciona, en tres pasos
             </h2>
             <div className="mt-12 grid gap-8 md:grid-cols-3">
               {[
                 {
-                  title: "Suscríbete a listas",
+                  title: "1. Elige tu zona",
                   description:
-                    "Elige las zonas que te interesan y accede a listados actualizados de propietarios que venden sin intermediarios.",
+                    "Activa la lista de la zona donde trabajas y ve todos sus inmuebles de particulares: precio, metros, habitaciones y ubicación.",
                   icon: (
                     <svg
                       className="h-6 w-6"
@@ -130,9 +151,9 @@ export function LandingPage() {
                   ),
                 },
                 {
-                  title: "Contacta propietarios",
+                  title: "2. Revela el teléfono",
                   description:
-                    "Accede a datos de contacto directo y gestiona el estado de cada inmueble.",
+                    "Busca por calle o barrio, filtra por precio y revela solo los que te interesan. Cada contacto cuesta 1 crédito y queda guardado en tu cuenta.",
                   icon: (
                     <svg
                       className="h-6 w-6"
@@ -150,9 +171,9 @@ export function LandingPage() {
                   ),
                 },
                 {
-                  title: "Cierra operaciones",
+                  title: "3. Organiza la captación",
                   description:
-                    "Convierte leads en captaciones con información precisa y actualizada.",
+                    "Marca cada inmueble como contactado, captado o rechazado y añade tus notas, para saber siempre a quién llamar.",
                   icon: (
                     <svg
                       className="h-6 w-6"
@@ -482,16 +503,16 @@ export function LandingPage() {
                         unread: true,
                       },
                       {
-                        subject: "¡Suscripción activada!",
+                        subject: "Tu solicitud de lista ha sido aprobada: Valencia",
                         preview:
-                          "Tu suscripción a Madrid Centro está activa. Ya puedes acceder a todos los inmuebles.",
+                          "Tu solicitud de una lista para Valencia ha sido aprobada.",
                         time: "Hace 2h",
                         unread: true,
                       },
                       {
-                        subject: "¡Bienvenido a InmoCapt!",
+                        subject: "Tu prueba de InmoCapt: 3 pasos para tu primer contacto",
                         preview:
-                          "Tu cuenta ha sido creada correctamente. Ya puedes suscribirte a listas.",
+                          "Tienes 7 días y 3 créditos para probar InmoCapt, sin tarjeta.",
                         time: "Ayer",
                         unread: false,
                       },
@@ -565,17 +586,21 @@ export function LandingPage() {
                   d="M13 10V3L4 14h7v7l9-11h-7z"
                 />
               </svg>
-              Prueba gratis 7 días · 3 créditos incluidos
+              Prueba gratis 7 días · sin tarjeta
             </span>
             <h2
               id="pricing-heading"
               className="mt-4 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl"
             >
-              Planes desde 29 €/mes
+              Planes desde 29 €/mes, sin permanencia
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 dark:text-slate-400">
-              Starter, Pro y Unlimited. Cada plan incluye créditos mensuales
-              para revelar contactos. Los top-ups comprados nunca caducan.
+              Cada plan incluye créditos mensuales para revelar contactos:
+              entre 0,97 € y 0,50 € por propietario, según el plan.
+            </p>
+            <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600 dark:text-slate-400">
+              Con una comisión del 3 % sobre una venta de 150.000 €, una sola
+              captación cerrada son 4.500 €: más de 5 años del plan Pro.
             </p>
             <div className="mt-8">
               <Link
@@ -589,6 +614,8 @@ export function LandingPage() {
             </div>
           </div>
         </section>
+
+        <Faq page="landing" />
 
         {/* CTA Section */}
         <section
@@ -612,7 +639,7 @@ export function LandingPage() {
               className="mt-8"
               onClick={handleGetStarted("final_cta")}
             >
-              Crear cuenta gratis
+              {isAuthenticated ? "Ir al panel" : "Probar gratis 7 días"}
             </Button>
           </div>
         </section>

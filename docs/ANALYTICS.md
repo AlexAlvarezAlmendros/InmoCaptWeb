@@ -73,8 +73,9 @@ uno nuevo obliga a declararlo primero, lo que evita que se cuelen variantes.
 | Evento | Datos |
 | --- | --- |
 | `landing_cta_click` | `location` (`header`, `hero`, `final_cta`), `action` |
-| `landing_pricing_click` | `location` (`header`, `pricing_section`) |
+| `landing_pricing_click` | `location` (`header`, `hero`, `pricing_section`) |
 | `landing_legal_click` | `doc` |
+| `faq_open` | `page` (`landing`, `pricing`), `question` (id de la pregunta en `components/landing/Faq.tsx`) |
 
 ### Demo interactiva
 
@@ -92,7 +93,7 @@ uno nuevo obliga a declararlo primero, lo que evita que se cuelen variantes.
 | Evento | Datos |
 | --- | --- |
 | `pricing_cta_click` | `location`, `action` |
-| `pricing_plan_select` | `plan`, `action` |
+| `pricing_plan_select` | `plan`, `action`, `source` (`card` o `fit`, el bloque «¿Qué plan me conviene?») |
 | `pricing_pack_click` | `pack`, `credits`, `price` |
 | `pricing_legal_click` | `doc` |
 

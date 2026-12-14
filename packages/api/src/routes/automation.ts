@@ -47,6 +47,7 @@ import {
 import { runTrialExpirationSweep } from "../services/trialExpirationJob.js";
 import { runRenewalReminderSweep } from "../services/renewalReminderJob.js";
 import { runTrialEmailSweep } from "../services/trialEmailJob.js";
+import { purgeOldZoneAlerts } from "../services/zoneService.js";
 import { getListSubscribersWithNotifications } from "../services/subscriptionService.js";
 
 interface AutomationUploadBody {
@@ -759,15 +760,17 @@ export async function automationRoutes(fastify: FastifyInstance) {
     const trial = await runTrialExpirationSweep();
     const reminders = await runRenewalReminderSweep();
     const trialEmails = await runTrialEmailSweep();
+    const zoneAlertsPurged = await purgeOldZoneAlerts();
 
     request.log.info(
-      `[run-jobs] expired=${trial.expiredCount} reminders_sent=${reminders.sent} reminders_failed=${reminders.failed} trial_emails_sent=${trialEmails.sent} trial_emails_failed=${trialEmails.failed}`,
+      `[run-jobs] expired=${trial.expiredCount} reminders_sent=${reminders.sent} reminders_failed=${reminders.failed} trial_emails_sent=${trialEmails.sent} trial_emails_failed=${trialEmails.failed} zone_alerts_purged=${zoneAlertsPurged}`,
     );
 
     return {
       trialExpiration: trial,
       renewalReminders: reminders,
       trialEmails,
+      zoneAlertsPurged,
       timestamp: new Date().toISOString(),
     };
   };

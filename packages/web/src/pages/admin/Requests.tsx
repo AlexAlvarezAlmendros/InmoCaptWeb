@@ -8,6 +8,7 @@ import {
   useRejectRequest,
 } from "@/hooks/useAdminRequests";
 import type { AdminListRequest, ListRequestStatus } from "@/types";
+import { ZoneAlertsPanel } from "@/components/admin/ZoneAlertsPanel";
 
 const statusConfig = {
   pending: { label: "Pendiente", variant: "warning" as const },
@@ -120,6 +121,8 @@ export function AdminRequestsPage() {
           Gestiona las solicitudes de nuevas listas de los agentes
         </p>
       </div>
+
+      <ZoneAlertsPanel />
 
       {/* Filter tabs */}
       <div className="flex gap-2">

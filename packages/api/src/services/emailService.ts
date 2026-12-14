@@ -59,7 +59,11 @@ function escapeHtml(str: string): string {
 
 // ─── Shared Layout ────────────────────────────────────────────────
 
-function emailLayout(content: string): string {
+function emailLayout(
+  content: string,
+  options: { preferencesLink?: boolean } = {},
+): string {
+  const { preferencesLink = true } = options;
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -72,8 +76,12 @@ function emailLayout(content: string): string {
     <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 32px 0 16px;">
     <p style="color: #94a3b8; font-size: 12px; margin: 0; text-align: center;">
       InmoCapt &mdash; Captación de particulares para agentes inmobiliarios
-      <br>
-      <a href="${env.FRONTEND_URL}/app/account" style="color: #94a3b8;">Gestionar preferencias de notificación</a>
+      ${
+        preferencesLink
+          ? `<br>
+      <a href="${env.FRONTEND_URL}/app/account" style="color: #94a3b8;">Gestionar preferencias de notificación</a>`
+          : ""
+      }
     </p>
   </div>
 </body>
@@ -547,6 +555,36 @@ export async function sendFirstChargeReminderEmail(params: {
       </p>
     `),
     text: `Tu primer mes gratuito del plan ${params.planName} termina el ${formattedDate}. Ese día se renovará automáticamente y se cargarán ${amount}. Puedes gestionar o cancelar tu plan en: ${env.FRONTEND_URL}/app/plans`,
+  });
+}
+
+/**
+ * Sent once to a visitor who asked to be told when a zone opens (landing
+ * "avísame" form). They have no account, so no preferences link: the alert
+ * is deleted after this email.
+ */
+export async function sendZoneOpenedEmail(
+  to: string,
+  list: { name: string; properties: number },
+): Promise<boolean> {
+  const url = trackedUrl("/", "zone_opened");
+  const safeName = escapeHtml(list.name);
+  const count = list.properties.toLocaleString("es-ES");
+  return sendEmail({
+    to,
+    subject: `Ya tenemos lista de ${list.name} en InmoCapt`,
+    html: emailLayout(
+      `
+      ${heading(`Ya puedes captar en ${safeName}`)}
+      ${paragraph(`Nos pediste que te avisáramos cuando abriéramos tu zona. La lista de <strong>${safeName}</strong> ya está disponible, con <strong>${count} inmuebles</strong> de propietarios que venden sin agencia.`)}
+      ${paragraph("Pruébala gratis 7 días con 3 contactos, sin tarjeta.", 24)}
+      ${primaryButton("Probar gratis", url)}
+      ${note("Te escribimos solo esta vez, porque lo pediste en inmocapt.com. No te enviaremos nada más y borraremos tu email en 30 días.")}
+    `,
+      { preferencesLink: false },
+    ),
+    text: `Ya tenemos lista de ${list.name} en InmoCapt, con ${count} inmuebles de particulares. Pruébala gratis 7 días con 3 contactos, sin tarjeta: ${url}
+Te escribimos solo esta vez porque lo pediste en inmocapt.com. No te enviaremos nada más y borraremos tu email en 30 días.`,
   });
 }
 

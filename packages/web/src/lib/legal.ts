@@ -25,4 +25,6 @@ export const LEGAL = {
 
   // ── Fechas de última actualización ───────────────────────────
   lastUpdated: "13 de febrero de 2026",
+  // The privacy policy changes on its own (e.g. zone alerts, dic-2026)
+  privacyLastUpdated: "14 de diciembre de 2026",
 } as const;

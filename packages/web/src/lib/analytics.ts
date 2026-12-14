@@ -26,6 +26,10 @@ export type AnalyticsEvent =
   | "landing_pricing_click"
   | "landing_legal_click"
   | "faq_open"
+  | "zones_search_empty"
+  | "zones_show_all"
+  | "zone_alert_submit"
+  | "zone_alert_error"
   // Demo interactiva
   | "demo_start"
   | "demo_list_open"

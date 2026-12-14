@@ -244,6 +244,20 @@ CREATE TABLE IF NOT EXISTS trial_email_log (
   PRIMARY KEY (user_id, step)
 );
 
+-- "Avísame" alerts from visitors without an account, for zones with no list
+-- yet (see services/zoneService.ts). One-shot: deleted 30 days after the
+-- notification, or after 12 months.
+CREATE TABLE IF NOT EXISTS zone_alerts (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  zone TEXT NOT NULL,               -- as typed (normalized spaces)
+  zone_key TEXT NOT NULL,           -- lowercase, no accents: groups the demand
+  created_at TEXT NOT NULL,         -- ISO timestamp (consent given then)
+  notified_at TEXT,                 -- set once the zone's list was announced
+  notified_list_id TEXT,
+  UNIQUE(email, zone_key)
+);
+
 -- Seed: initial plans. max_lists NULL = unlimited. price_cents in EUR cents.
 INSERT OR IGNORE INTO plans (id, name, price_cents, max_lists, monthly_credits, trial_duration_days, sort_order)
 VALUES

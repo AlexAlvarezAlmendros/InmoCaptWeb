@@ -76,6 +76,10 @@ uno nuevo obliga a declararlo primero, lo que evita que se cuelen variantes.
 | `landing_pricing_click` | `location` (`header`, `hero`, `pricing_section`) |
 | `landing_legal_click` | `doc` |
 | `faq_open` | `page` (`landing`, `pricing`), `question` (id de la pregunta en `components/landing/Faq.tsx`) |
+| `zones_search_empty` | `query` (zona buscada sin lista, 40 caracteres como mucho; una vez por término) |
+| `zones_show_all` | `zones` |
+| `zone_alert_submit` | `source` (`search_empty` si venía de una búsqueda sin resultados, `form`) |
+| `zone_alert_error` | `status` |
 
 ### Demo interactiva
 

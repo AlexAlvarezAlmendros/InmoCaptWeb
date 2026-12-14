@@ -319,6 +319,37 @@ export interface AdminListRequest extends ListRequest {
   userEmail?: string;
 }
 
+// Public zone catalogue (landing) and "avísame" alerts
+
+export interface PublicZone {
+  name: string;
+  location: string;
+  properties: number;
+  newLast30Days: number;
+}
+
+export interface PublicZones {
+  totals: { zones: number; properties: number };
+  zones: PublicZone[];
+}
+
+export interface ZoneAlertInput {
+  email: string;
+  zone: string;
+  consent: boolean;
+  /** Honeypot: always empty for people. */
+  website?: string;
+}
+
+export interface ZoneDemand {
+  zoneKey: string;
+  zone: string;
+  pending: number;
+  notified: number;
+  lastRequestedAt: string;
+  pendingEmails: string[];
+}
+
 // State counts for properties
 export interface StateCounts {
   new: number;

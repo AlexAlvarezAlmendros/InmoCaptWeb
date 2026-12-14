@@ -78,6 +78,25 @@ export const createListRequestSchema = z.object({
 
 export type CreateListRequestInput = z.infer<typeof createListRequestSchema>;
 
+/** Public "avísame" form on the landing (no account). */
+export const zoneAlertSchema = z.object({
+  email: z.string().trim().email("Email no válido").max(254),
+  zone: z.string().trim().min(2, "Indica tu zona").max(120, "Zona demasiado larga"),
+  // Ticked privacy checkbox: the only legal basis for keeping the email
+  consent: z.literal(true, {
+    errorMap: () => ({ message: "Debes aceptar la política de privacidad" }),
+  }),
+  // Honeypot: hidden from people, filled in by bots
+  website: z.string().max(500).optional(),
+});
+
+export type ZoneAlertInput = z.infer<typeof zoneAlertSchema>;
+
+export const notifyZoneSchema = z.object({
+  zoneKey: z.string().min(1).max(200),
+  listId: z.string().min(1).max(100),
+});
+
 // ============================================
 // Team Routes
 // ============================================

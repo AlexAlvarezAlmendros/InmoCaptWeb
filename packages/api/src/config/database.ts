@@ -265,6 +265,19 @@ export async function runMigrations(): Promise<void> {
       )`,
       description: "Create trial_email_log table",
     },
+    {
+      sql: `CREATE TABLE IF NOT EXISTS zone_alerts (
+        id TEXT PRIMARY KEY,
+        email TEXT NOT NULL,
+        zone TEXT NOT NULL,
+        zone_key TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        notified_at TEXT,
+        notified_list_id TEXT,
+        UNIQUE(email, zone_key)
+      )`,
+      description: "Create zone_alerts table",
+    },
   ];
 
   for (const migration of migrations) {

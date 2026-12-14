@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui";
 import { InteractiveDemo } from "@/components/landing/InteractiveDemo";
 import { Faq } from "@/components/landing/Faq";
+import { Zones } from "@/components/landing/Zones";
+import { usePublicZones } from "@/hooks/usePublicZones";
 import { useSEO } from "@/hooks/useSEO";
 import { useScrollDepth } from "@/hooks/useScrollDepth";
 import { track } from "@/lib/analytics";
@@ -11,6 +13,7 @@ export function LandingPage() {
   const { loginWithRedirect, isAuthenticated } = useAuth0();
 
   useScrollDepth("landing");
+  const { data: zones } = usePublicZones();
 
   useSEO({
     title: "InmoCapt — Captación de particulares para agentes inmobiliarios",
@@ -104,6 +107,21 @@ export function LandingPage() {
             {!isAuthenticated && (
               <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
                 Sin tarjeta. Al terminar la prueba decides si sigues.
+              </p>
+            )}
+            {zones && zones.totals.zones > 0 && (
+              <p className="mt-6 text-sm text-slate-600 dark:text-slate-400">
+                <strong className="text-slate-900 dark:text-white">
+                  {zones.totals.properties.toLocaleString("es-ES")}
+                </strong>{" "}
+                inmuebles de particulares en{" "}
+                <strong className="text-slate-900 dark:text-white">
+                  {zones.totals.zones} zonas
+                </strong>
+                .{" "}
+                <a href="#zonas" className="font-medium text-primary hover:underline dark:text-slate-200">
+                  ¿Está la tuya?
+                </a>
               </p>
             )}
           </div>
@@ -209,6 +227,8 @@ export function LandingPage() {
             </div>
           </div>
         </section>
+
+        <Zones />
 
         {/* Notifications Section */}
         <section

@@ -11,7 +11,7 @@ export function PrivacyPolicyPage() {
   });
 
   return (
-    <LegalLayout title="Política de Privacidad" lastUpdated={LEGAL.lastUpdated}>
+    <LegalLayout title="Política de Privacidad" lastUpdated={LEGAL.privacyLastUpdated}>
       <h2>1. Responsable del tratamiento</h2>
       <ul>
         <li>
@@ -49,6 +49,11 @@ export function PrivacyPolicyPage() {
           plataforma (listas suscritas, estados de inmuebles, comentarios).
         </li>
         <li>
+          <strong>Avisos de zona:</strong> si, sin tener cuenta, nos pides que
+          te avisemos cuando abramos una zona, guardamos tu email, la zona que
+          indicas y la fecha de la solicitud.
+        </li>
+        <li>
           <strong>Datos técnicos:</strong> dirección IP, tipo de navegador,
           sistema operativo y datos de cookies estrictamente necesarios.
         </li>
@@ -68,6 +73,10 @@ export function PrivacyPolicyPage() {
           listas, facturación y cambios en tus suscripciones (si las tienes
           activadas).
         </li>
+        <li>
+          Avisarte una sola vez por email, si nos lo has pedido, cuando abramos
+          la zona que solicitaste.
+        </li>
         <li>Cumplimiento de obligaciones legales y fiscales.</li>
       </ul>
 
@@ -79,7 +88,9 @@ export function PrivacyPolicyPage() {
         </li>
         <li>
           <strong>Consentimiento:</strong> para el envío de comunicaciones
-          comerciales opcionales.
+          comerciales opcionales y para el aviso de apertura de zona que
+          solicitas sin cuenta. Puedes retirarlo en cualquier momento
+          escribiéndonos.
         </li>
         <li>
           <strong>Interés legítimo:</strong> para la mejora del servicio y
@@ -141,6 +152,11 @@ export function PrivacyPolicyPage() {
         <li>
           <strong>Datos de uso:</strong> mientras tu cuenta esté activa. Se
           eliminan tras la baja definitiva.
+        </li>
+        <li>
+          <strong>Avisos de zona:</strong> hasta 30 días después de enviarte el
+          aviso o, si la zona no llega a abrirse, 12 meses desde tu solicitud.
+          Después se eliminan automáticamente.
         </li>
       </ul>
 

@@ -44,8 +44,10 @@ import {
   updatePlanSchema,
   updateCreditPackSchema,
   grantCreditsSchema,
+  notifyZoneSchema,
   zodValidate,
 } from "../schemas/validation.js";
+import { getZoneDemand, notifyZoneAlerts } from "../services/zoneService.js";
 import { adminAdjustCredits } from "../services/creditService.js";
 import {
   getListSubscribersWithNotifications,
@@ -55,6 +57,7 @@ import {
   notifyListSubscribers,
   sendListRequestApprovedEmail,
   sendListRequestRejectedEmail,
+  sendZoneOpenedEmail,
 } from "../services/emailService.js";
 import { stripe } from "../config/stripe.js";
 
@@ -239,6 +242,41 @@ export async function adminRoutes(fastify: FastifyInstance) {
 
       const result = await bulkDiscontinueByUrls(validation.data.urls);
 
+      return { data: result };
+    },
+  );
+
+  // ============================================
+  // Zone alerts ("avísame" from the landing, no account)
+  // ============================================
+
+  // Demand per zone, most wanted first
+  fastify.get(
+    "/zone-alerts",
+    { preHandler: [authenticate, requireRole("admin")] },
+    async () => ({ data: await getZoneDemand() }),
+  );
+
+  // Email everyone waiting for a zone that its list is open
+  fastify.post(
+    "/zone-alerts/notify",
+    { preHandler: [authenticate, requireRole("admin")] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const parsed = zodValidate(notifyZoneSchema, request.body);
+      if (!parsed.success) {
+        return reply.code(400).send({ error: parsed.error });
+      }
+      const result = await notifyZoneAlerts({
+        zoneKey: parsed.data.zoneKey,
+        listId: parsed.data.listId,
+        send: sendZoneOpenedEmail,
+      });
+      if ("error" in result) {
+        return reply.code(404).send({ error: "Lista no encontrada" });
+      }
+      request.log.info(
+        `[ZoneAlert] ${parsed.data.zoneKey}: ${result.sent} sent, ${result.failed} failed`,
+      );
       return { data: result };
     },
   );

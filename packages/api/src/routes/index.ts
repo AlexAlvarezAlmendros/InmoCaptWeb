@@ -8,6 +8,7 @@ import { teamRoutes } from "./team.js";
 import { adminRoutes } from "./admin.js";
 import { listRequestsRoutes } from "./listRequests.js";
 import { automationRoutes } from "./automation.js";
+import { publicRoutes } from "./public.js";
 
 export async function registerRoutes(fastify: FastifyInstance) {
   // User routes
@@ -36,4 +37,7 @@ export async function registerRoutes(fastify: FastifyInstance) {
 
   // Automation routes (API key auth)
   await fastify.register(automationRoutes, { prefix: "/api/automation" });
+
+  // Public site (no auth): aggregated zone figures and "avísame" alerts
+  await fastify.register(publicRoutes, { prefix: "/api/public" });
 }

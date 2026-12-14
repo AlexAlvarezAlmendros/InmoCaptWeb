@@ -58,6 +58,7 @@ export type AnalyticsEvent =
   | "dashboard_swap_open"
   | "dashboard_swap_confirm"
   | "dashboard_upgrade_click"
+  | "dashboard_trial_ended_view"
   | "dashboard_checkout_success"
   // Solicitudes de lista
   | "list_request_open"

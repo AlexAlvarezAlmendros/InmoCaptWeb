@@ -166,6 +166,21 @@ export interface UserPlanData {
   pendingListChanges: PendingListChange[];
   /** Set when the user is in a team: lists and list changes are then the owner's. */
   team: UserTeamSummary | null;
+  /** Only once the trial has ended: what the user got out of it. */
+  trialSummary?: TrialSummary | null;
+}
+
+export interface TrialSummary {
+  /** Contacts revealed (kept after the trial, free again on the same list). */
+  reveals: number;
+  list: {
+    id: string;
+    name: string;
+    /** Active properties the user has not revealed yet. */
+    unseen: number;
+    /** Properties added since the trial started. */
+    newSinceStart: number;
+  } | null;
 }
 
 export interface UserTeamSummary {

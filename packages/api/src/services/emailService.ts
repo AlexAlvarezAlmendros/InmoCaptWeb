@@ -10,6 +10,8 @@ export interface SendEmailParams {
   subject: string;
   html: string;
   text?: string;
+  /** Where replies go (defaults to the From address). */
+  replyTo?: string;
 }
 
 export async function sendEmail(params: SendEmailParams): Promise<boolean> {
@@ -28,6 +30,7 @@ export async function sendEmail(params: SendEmailParams): Promise<boolean> {
       subject: params.subject,
       html: params.html,
       text: params.text,
+      ...(params.replyTo ? { replyTo: params.replyTo } : {}),
     });
 
     if (error) {
@@ -85,26 +88,277 @@ function secondaryButton(text: string, href: string): string {
   return `<a href="${href}" style="display: inline-block; background-color: #1E3A5F; color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 500; font-size: 14px;">${text}</a>`;
 }
 
+function paragraph(html: string, marginBottom = 16): string {
+  if (!html) return "";
+  return `<p style="color: #475569; font-size: 16px; line-height: 1.6; margin: 0 0 ${marginBottom}px;">${html}</p>`;
+}
+
+function heading(text: string): string {
+  return `<h1 style="color: #1E3A5F; font-size: 24px; margin: 0 0 16px;">${text}</h1>`;
+}
+
+function note(html: string): string {
+  return `<p style="color: #94a3b8; font-size: 13px; line-height: 1.5; margin: 16px 0 0;">${html}</p>`;
+}
+
+/**
+ * App URL tagged with UTM parameters, so Umami attributes the visit to the
+ * email that brought it (utm_campaign = trial_<step>, welcome…).
+ */
+function trackedUrl(path: string, campaign: string): string {
+  const params = new URLSearchParams({
+    utm_source: "email",
+    utm_medium: "lifecycle",
+    utm_campaign: campaign,
+  });
+  return `${env.FRONTEND_URL}${path}?${params.toString()}`;
+}
+
+function formatEuros(cents: number): string {
+  const euros = cents / 100;
+  return `${Number.isInteger(euros) ? euros : euros.toFixed(2).replace(".", ",")} €`;
+}
+
+/** "miércoles 16 de diciembre" (es-ES adds a comma after the weekday). */
+function formatLongDate(date: Date): string {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString("es-ES", { ...options, timeZone: "Europe/Madrid" });
+  return `${part({ weekday: "long" })} ${part({ day: "numeric", month: "long" })}`;
+}
+
+function formatCount(n: number): string {
+  return n.toLocaleString("es-ES");
+}
+
 // ─── Email Templates ──────────────────────────────────────────────
 
 /**
- * Welcome email sent when a new user is created
+ * Welcome email sent when a new user is created. Every new account starts
+ * on the free trial, so it walks them to their first revealed contact.
  */
 export async function sendWelcomeEmail(to: string): Promise<boolean> {
+  const url = trackedUrl("/app/dashboard", "welcome");
   return sendEmail({
     to,
-    subject: "Bienvenido a InmoCapt",
+    subject: "Tu prueba de InmoCapt: 3 pasos para tu primer contacto",
     html: emailLayout(`
-      <h1 style="color: #1E3A5F; font-size: 24px; margin: 0 0 16px;">
-        ¡Bienvenido a InmoCapt!
-      </h1>
-      <p style="color: #475569; font-size: 16px; line-height: 1.6; margin: 0 0 24px;">
-        Tu cuenta ha sido creada correctamente. Ya puedes suscribirte a listas de propietarios particulares que quieren vender su inmueble.
-      </p>
-      ${primaryButton("Explorar listas disponibles", `${env.FRONTEND_URL}/app/subscriptions`)}
+      ${heading("¡Bienvenido a InmoCapt!")}
+      ${paragraph(
+        "Tienes <strong>7 días y 3 créditos</strong> para probar InmoCapt, sin tarjeta. Cada crédito revela el teléfono de un propietario particular que vende su inmueble sin agencia.",
+      )}
+      ${paragraph("<strong>1. Elige tu zona.</strong> En el panel, pulsa «Añadir listas» y elige la de tu zona. La prueba incluye una.", 8)}
+      ${paragraph("<strong>2. Revela tus contactos.</strong> Dentro de la lista, filtra por precio o metros y pulsa «Revelar» en los inmuebles que encajen con tu cartera.", 8)}
+      ${paragraph("<strong>3. Organiza la captación.</strong> Marca cada inmueble como contactado, captado o rechazado y añade tus notas.", 24)}
+      ${primaryButton("Elegir mi zona", url)}
+      ${note("¿No está tu zona? Desde el panel puedes pedir una lista nueva y te avisamos cuando esté lista.")}
     `),
-    text: `Bienvenido a InmoCapt. Explora las listas disponibles en: ${env.FRONTEND_URL}/app/subscriptions`,
+    text: `Bienvenido a InmoCapt. Tienes 7 días y 3 créditos para probarlo, sin tarjeta.
+1. Elige tu zona: en el panel, pulsa «Añadir listas».
+2. Revela tus contactos: filtra por precio o metros y pulsa «Revelar».
+3. Organiza la captación: marca cada inmueble y añade notas.
+Empieza aquí: ${url}`,
   });
+}
+
+// ─── Trial lifecycle emails ───────────────────────────────────────
+
+export type TrialEmailStep =
+  | "activation"
+  | "credits_used"
+  | "ending"
+  | "ended"
+  | "winback";
+
+/** Everything the trial emails can mention about the user's trial. */
+export interface TrialEmailContext {
+  to: string;
+  trialEnd: Date;
+  /** Contacts revealed so far. */
+  reveals: number;
+  /** Credits still available (plan + top-up). */
+  creditsLeft: number;
+  /** The list the user worked with (activated or revealed from). */
+  list: {
+    id: string;
+    name: string;
+    /** Active properties the user has not revealed yet. */
+    unseen: number;
+    /** Properties added to the list since the trial started. */
+    newSinceStart: number;
+  } | null;
+  /** Open lists, for users who have not picked one yet. */
+  catalogue: { lists: number; properties: number };
+  /** Plan to suggest (Starter for one zone, Pro for more). */
+  plan: { name: string; priceCents: number; credits: number } | null;
+}
+
+function daysLeftText(trialEnd: Date, now = new Date()): string {
+  const days = Math.max(
+    1,
+    Math.round((trialEnd.getTime() - now.getTime()) / 86_400_000),
+  );
+  return days === 1 ? "1 día" : `${days} días`;
+}
+
+function planPitch(plan: TrialEmailContext["plan"]): string {
+  if (!plan) return "";
+  const perContact = formatEuros(Math.round(plan.priceCents / plan.credits));
+  return `Con el plan <strong>${escapeHtml(plan.name)}</strong> tienes <strong>${plan.credits} contactos al mes por ${formatEuros(plan.priceCents)}</strong>, unos ${perContact} por contacto. Una sola captación cerrada cubre muchos meses de plan.`;
+}
+
+function planPitchText(plan: TrialEmailContext["plan"]): string {
+  if (!plan) return "";
+  return `Con el plan ${plan.name} tienes ${plan.credits} contactos al mes por ${formatEuros(plan.priceCents)}.`;
+}
+
+const NO_COMMITMENT = "Sin permanencia: cancelas cuando quieras desde tu cuenta.";
+
+/** Reveals survive the end of the trial and are free again on the same list. */
+const KEPT_CONTACTS =
+  "Los contactos que revelaste se quedan guardados: si contratas un plan con esa lista, los vuelves a ver sin gastar créditos.";
+
+function renderTrialEmail(
+  step: TrialEmailStep,
+  ctx: TrialEmailContext,
+): Pick<SendEmailParams, "subject" | "html" | "text" | "replyTo"> {
+  const campaign = `trial_${step}`;
+  const plansUrl = trackedUrl("/app/plans", campaign);
+  const list = ctx.list;
+  const listName = list ? escapeHtml(list.name) : null;
+  const contacts = ctx.reveals === 1 ? "1 contacto" : `${ctx.reveals} contactos`;
+
+  switch (step) {
+    case "activation": {
+      const url = list
+        ? trackedUrl(`/app/lists/${list.id}`, campaign)
+        : trackedUrl("/app/dashboard", campaign);
+      const where = list
+        ? `En <strong>${listName}</strong> hay <strong>${formatCount(list.unseen)} inmuebles</strong> de particulares disponibles.`
+        : `Tenemos listas en <strong>${formatCount(ctx.catalogue.lists)} zonas</strong> con <strong>${formatCount(ctx.catalogue.properties)} inmuebles</strong> de particulares.`;
+      return {
+        subject: "Aún no has visto tu primer contacto",
+        html: emailLayout(`
+          ${heading("Tu primer contacto te está esperando")}
+          ${paragraph(`Todavía no has revelado ningún contacto. Tienes <strong>${ctx.creditsLeft} créditos</strong> y te quedan <strong>${daysLeftText(ctx.trialEnd)}</strong> de prueba.`)}
+          ${paragraph(where)}
+          ${paragraph(
+            list
+              ? "Entra en la lista, filtra por precio o metros y pulsa «Revelar» en el inmueble que más te interese."
+              : "Entra en el panel, pulsa «Añadir listas», elige tu zona y pulsa «Revelar» en el inmueble que más te interese.",
+            24,
+          )}
+          ${primaryButton("Ver mi primer contacto", url)}
+          ${note("¿No está tu zona? Pide una lista nueva desde el panel y te avisamos cuando esté lista.")}
+        `),
+        text: `Todavía no has revelado ningún contacto. Tienes ${ctx.creditsLeft} créditos y te quedan ${daysLeftText(ctx.trialEnd)} de prueba. Empieza aquí: ${url}`,
+      };
+    }
+
+    case "credits_used": {
+      const unseen =
+        list && list.unseen > 0
+          ? ` En <strong>${listName}</strong> quedan <strong>${formatCount(list.unseen)} inmuebles</strong> que aún no has visto.`
+          : "";
+      return {
+        subject: "Has usado tus créditos de prueba",
+        html: emailLayout(`
+          ${heading(`Ya has revelado ${contacts}`)}
+          ${paragraph(`Has usado los créditos de tu prueba.${unseen}`)}
+          ${paragraph(planPitch(ctx.plan))}
+          ${paragraph(`Tu prueba sigue activa hasta el ${formatLongDate(ctx.trialEnd)}: hasta entonces puedes seguir trabajando con los contactos que ya tienes.`, 24)}
+          ${primaryButton("Ver planes", plansUrl)}
+          ${note(NO_COMMITMENT)}
+        `),
+        text: `Ya has revelado ${contacts} y has usado los créditos de tu prueba. ${planPitchText(ctx.plan)} Ver planes: ${plansUrl}`,
+      };
+    }
+
+    case "ending": {
+      const date = formatLongDate(ctx.trialEnd);
+      const progress =
+        ctx.reveals > 0
+          ? `Hasta ahora has revelado <strong>${contacts}</strong>.`
+          : "Todavía no has revelado ningún contacto.";
+      const fresh =
+        list && list.newSinceStart > 0
+          ? ` Desde que empezaste, han entrado <strong>${formatCount(list.newSinceStart)} inmuebles nuevos</strong> en ${listName}.`
+          : "";
+      return {
+        subject: `Tu prueba de InmoCapt termina el ${date}`,
+        html: emailLayout(`
+          ${heading(`Te quedan ${daysLeftText(ctx.trialEnd)} de prueba`)}
+          ${paragraph(`${progress}${fresh}`)}
+          ${paragraph(`El ${date} termina tu prueba y dejarás de tener acceso a la lista.${ctx.reveals > 0 ? ` ${KEPT_CONTACTS}` : ""}`)}
+          ${paragraph(planPitch(ctx.plan), 24)}
+          ${primaryButton("Elegir plan", plansUrl)}
+          ${note(NO_COMMITMENT)}
+        `),
+        text: `Tu prueba termina el ${date}. ${planPitchText(ctx.plan)} Elegir plan: ${plansUrl}`,
+      };
+    }
+
+    case "ended": {
+      const progress =
+        ctx.reveals > 0
+          ? `En tu prueba revelaste <strong>${contacts}</strong>${listName ? ` de ${listName}` : ""}.`
+          : "Tu prueba ha terminado sin que llegaras a revelar ningún contacto.";
+      const fresh =
+        list && list.newSinceStart > 0
+          ? ` Desde que empezaste la prueba, han entrado <strong>${formatCount(list.newSinceStart)} inmuebles nuevos</strong> en la lista.`
+          : "";
+      return {
+        subject: "Tu prueba de InmoCapt ha terminado",
+        html: emailLayout(`
+          ${heading("Tu prueba ha terminado")}
+          ${paragraph(`${progress}${fresh}`)}
+          ${ctx.reveals > 0 ? paragraph(KEPT_CONTACTS) : ""}
+          ${paragraph(planPitch(ctx.plan), 24)}
+          ${primaryButton("Seguir captando", plansUrl)}
+          ${note(NO_COMMITMENT)}
+        `),
+        text: `Tu prueba de InmoCapt ha terminado. ${planPitchText(ctx.plan)} Elegir plan: ${plansUrl}`,
+      };
+    }
+
+    case "winback": {
+      const fresh =
+        list && list.newSinceStart > 0
+          ? paragraph(`Por cierto: desde que empezaste la prueba, han entrado <strong>${formatCount(list.newSinceStart)} inmuebles nuevos</strong> en ${listName}.`)
+          : "";
+      return {
+        subject: "¿Qué te faltó para seguir con InmoCapt?",
+        html: emailLayout(`
+          ${heading("¿Qué te faltó?")}
+          ${paragraph("Hace unos días terminó tu prueba de InmoCapt y no has seguido. Nos ayudaría mucho saber por qué: ¿no estaba tu zona, esperabas otros datos, el precio no te encaja…?")}
+          ${paragraph("Responde a este email con una línea. Lo leemos todo y nos sirve para decidir qué mejorar.")}
+          ${fresh}
+          <div style="margin-top: 24px;">${secondaryButton("Volver a InmoCapt", plansUrl)}</div>
+        `),
+        text: `Hace unos días terminó tu prueba de InmoCapt. ¿Qué te faltó para seguir? Responde a este email con una línea: lo leemos todo. Volver: ${plansUrl}`,
+        replyTo: env.ADMIN_EMAIL,
+      };
+    }
+  }
+}
+
+/**
+ * Send one email of the trial sequence (see trialEmailJob.ts for when each
+ * step goes out).
+ */
+export async function sendTrialEmail(
+  step: TrialEmailStep,
+  ctx: TrialEmailContext,
+): Promise<boolean> {
+  return sendEmail({ to: ctx.to, ...renderTrialEmail(step, ctx) });
+}
+
+/** Exposed for tests: the subject and plain text of a trial email. */
+export function previewTrialEmail(
+  step: TrialEmailStep,
+  ctx: TrialEmailContext,
+): { subject: string; text: string; html: string } {
+  const { subject, text, html } = renderTrialEmail(step, ctx);
+  return { subject, text: text ?? "", html };
 }
 
 /**

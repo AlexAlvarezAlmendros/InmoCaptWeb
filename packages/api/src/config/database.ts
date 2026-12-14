@@ -256,6 +256,15 @@ export async function runMigrations(): Promise<void> {
       sql: "CREATE INDEX IF NOT EXISTS idx_team_invitations_team ON team_invitations(team_id, status)",
       description: "Index team_invitations by team",
     },
+    {
+      sql: `CREATE TABLE IF NOT EXISTS trial_email_log (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        step TEXT NOT NULL,
+        sent_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, step)
+      )`,
+      description: "Create trial_email_log table",
+    },
   ];
 
   for (const migration of migrations) {

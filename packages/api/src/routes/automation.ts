@@ -46,6 +46,7 @@ import {
 } from "../services/emailService.js";
 import { runTrialExpirationSweep } from "../services/trialExpirationJob.js";
 import { runRenewalReminderSweep } from "../services/renewalReminderJob.js";
+import { runTrialEmailSweep } from "../services/trialEmailJob.js";
 import { getListSubscribersWithNotifications } from "../services/subscriptionService.js";
 
 interface AutomationUploadBody {
@@ -742,10 +743,11 @@ export async function automationRoutes(fastify: FastifyInstance) {
   /**
    * POST|GET /automation/run-jobs
    *
-   * Runs the scheduled sweeps (trial expiration + first-charge reminders).
-   * Needed on serverless deployments, where the in-process interval jobs of
-   * server.ts never run. Called by the Vercel cron defined in vercel.json,
-   * and safe to call manually — both sweeps are idempotent.
+   * Runs the scheduled sweeps (trial expiration, first-charge reminders and
+   * the trial email sequence). Needed on serverless deployments, where the
+   * in-process interval jobs of server.ts never run. Called by the Vercel
+   * cron defined in vercel.json, and safe to call manually — every sweep is
+   * idempotent.
    *
    * Auth: X-API-Key, or `Authorization: Bearer <CRON_SECRET>` (Vercel crons).
    */
@@ -753,16 +755,19 @@ export async function automationRoutes(fastify: FastifyInstance) {
     request: FastifyRequest,
     _reply: FastifyReply,
   ) => {
+    // Expire first, so the trial emails see the up-to-date status
     const trial = await runTrialExpirationSweep();
     const reminders = await runRenewalReminderSweep();
+    const trialEmails = await runTrialEmailSweep();
 
     request.log.info(
-      `[run-jobs] expired=${trial.expiredCount} reminders_sent=${reminders.sent} reminders_failed=${reminders.failed}`,
+      `[run-jobs] expired=${trial.expiredCount} reminders_sent=${reminders.sent} reminders_failed=${reminders.failed} trial_emails_sent=${trialEmails.sent} trial_emails_failed=${trialEmails.failed}`,
     );
 
     return {
       trialExpiration: trial,
       renewalReminders: reminders,
+      trialEmails,
       timestamp: new Date().toISOString(),
     };
   };

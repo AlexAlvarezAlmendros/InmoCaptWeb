@@ -16,6 +16,7 @@ import { useMyLists, useListCatalog } from "@/hooks/useMyLists";
 import type { CatalogList, MyListCard } from "@/hooks/useMyLists";
 import { useCreateListRequest, useListRequests } from "@/hooks/useListRequests";
 import { track } from "@/lib/analytics";
+import { TrialEndedCard } from "@/components/plans/TrialEndedCard";
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -206,6 +207,17 @@ export function DashboardPage() {
             </Card>
           ))}
         </div>
+      </div>
+    );
+  }
+
+  if (userPlan && !hasActivePlan && userPlan.planId === "trial") {
+    return (
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          Mis Listas
+        </h1>
+        <TrialEndedCard summary={userPlan.trialSummary} />
       </div>
     );
   }

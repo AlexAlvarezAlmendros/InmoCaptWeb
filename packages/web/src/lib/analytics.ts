@@ -25,6 +25,7 @@ export type AnalyticsEvent =
   | "landing_cta_click"
   | "landing_pricing_click"
   | "landing_legal_click"
+  | "faq_open"
   // Demo interactiva
   | "demo_start"
   | "demo_list_open"

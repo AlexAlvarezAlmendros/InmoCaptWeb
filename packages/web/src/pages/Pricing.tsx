@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useSEO } from "@/hooks/useSEO";
 import { useScrollDepth } from "@/hooks/useScrollDepth";
 import { track } from "@/lib/analytics";
+import { Faq } from "@/components/landing/Faq";
 
 const C = {
   primary: "#1E3A5F",
@@ -150,6 +151,126 @@ const COMPARISON_ROWS: {
     unlimited: true,
   },
 ];
+
+/** "0,97": price of one contact with the plan's monthly credits. */
+function perContact(plan: Plan): string {
+  return (plan.price / plan.credits).toFixed(2).replace(".", ",");
+}
+
+/** Who each plan is for, in the words of an agent. */
+const PLAN_FIT: { id: PlanId; who: string }[] = [
+  { id: "starter", who: "Trabajas una zona y haces unas pocas llamadas a la semana." },
+  { id: "pro", who: "Prospectas a diario en dos zonas." },
+  { id: "unlimited", who: "Eres una agencia o un equipo que trabaja varias zonas a la vez." },
+];
+
+/** Worked example for the return anchor: 3 % of a 150.000 € sale. */
+const EXAMPLE_SALE = 150_000;
+const EXAMPLE_RATE = 0.03;
+const EXAMPLE_COMMISSION = EXAMPLE_SALE * EXAMPLE_RATE;
+
+const euros = (n: number) => `${n.toLocaleString("es-ES", { useGrouping: true })} €`;
+
+function PlanFit({ onSelect }: { onSelect: (planId: PlanId) => void }) {
+  return (
+    <section
+      aria-labelledby="plan-fit-heading"
+      className="border-t border-border-light bg-white px-4 py-14 sm:px-6"
+    >
+      <div className="mx-auto max-w-4xl">
+        <h2
+          id="plan-fit-heading"
+          className="text-center text-2xl font-bold text-slate-900 sm:text-3xl"
+        >
+          ¿Qué plan me conviene?
+        </h2>
+        <div className="mt-8 divide-y divide-border-light rounded-lg border border-border-light">
+          {PLAN_FIT.map(({ id, who }) => {
+            const plan = PLANS.find((p) => p.id === id)!;
+            return (
+              <div
+                key={id}
+                className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <p className="font-semibold text-slate-900">
+                    {plan.name}{" "}
+                    <span className="font-normal text-slate-500">
+                      · {plan.price} €/mes
+                    </span>
+                  </p>
+                  <p className="mt-1 text-slate-600">{who}</p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {plan.credits} contactos al mes, unos {perContact(plan)} € cada uno
+                    {plan.lists === null
+                      ? " · todas las listas"
+                      : ` · ${plan.lists} lista${plan.lists > 1 ? "s" : ""}`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onSelect(id)}
+                  className="min-h-[44px] shrink-0 rounded-lg border border-primary px-4 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                >
+                  Empezar con {plan.name}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ReturnAnchor() {
+  const rows = PLANS.map((plan) => {
+    const months = Math.floor(EXAMPLE_COMMISSION / plan.price);
+    return { plan, months, years: (months / 12).toFixed(1).replace(".", ",") };
+  });
+  const max = Math.max(...rows.map((r) => r.months));
+
+  return (
+    <section
+      aria-labelledby="return-heading"
+      className="border-t border-border-light bg-primary px-4 py-14 text-white sm:px-6"
+    >
+      <div className="mx-auto max-w-4xl">
+        <h2 id="return-heading" className="text-2xl font-bold sm:text-3xl">
+          Una sola captación paga años de plan
+        </h2>
+        <p className="mt-3 max-w-2xl text-white/80">
+          Ejemplo: con una comisión del {EXAMPLE_RATE * 100} % sobre una venta
+          de {euros(EXAMPLE_SALE)}, una captación cerrada son{" "}
+          <strong className="text-white">{euros(EXAMPLE_COMMISSION)}</strong>.
+          Esto es lo que cubre de cada plan:
+        </p>
+        <div className="mt-8 space-y-4">
+          {rows.map(({ plan, months, years }) => (
+            <div key={plan.id}>
+              <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="font-medium">{plan.name}</span>
+                <span className="text-sm text-white/90">
+                  {months} meses ({years} años)
+                </span>
+              </div>
+              <div className="h-3 rounded-full bg-white/10">
+                <div
+                  className="h-3 rounded-full bg-accent"
+                  style={{ width: `${(months / max) * 100}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-white/60">
+          Importes sin IVA. Tu comisión y el precio de venta en tu zona pueden
+          ser otros: haz la cuenta con los tuyos.
+        </p>
+      </div>
+    </section>
+  );
+}
 
 function IconCheck({
   size = 18,
@@ -337,6 +458,16 @@ function PlanCard({
         <span style={{ fontSize: 14, color: textMuted, paddingBottom: 6 }}>
           /mes
         </span>
+      </div>
+      <div
+        style={{
+          marginTop: -18,
+          marginBottom: 24,
+          fontSize: 13,
+          color: highlighted ? "rgba(255,255,255,0.85)" : C.fgMuted,
+        }}
+      >
+        Unos <strong>{perContact(plan)} €</strong> por contacto
       </div>
 
       <div
@@ -735,12 +866,13 @@ export function PricingPage() {
     startSignup(location);
   };
 
-  const handlePlanSelect = (planId: PlanId) => {
+  const handlePlanSelect = (planId: PlanId, source: "card" | "fit" = "card") => {
     track("pricing_plan_select", {
       plan: planId,
       action: isAuthenticated ? "dashboard" : "signup",
+      source,
     });
-    startSignup(`plan_card_${planId}`);
+    startSignup(source === "card" ? `plan_card_${planId}` : `plan_fit_${planId}`);
   };
 
   const handlePackClick = (pack: Topup) => {
@@ -798,6 +930,7 @@ export function PricingPage() {
           <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
             <button
               onClick={handleGetStarted("header_login")}
+              className="hidden sm:inline-block"
               style={{
                 height: 36,
                 padding: "0 16px",
@@ -824,9 +957,10 @@ export function PricingPage() {
                 fontWeight: 600,
                 color: "#fff",
                 cursor: "pointer",
+                whiteSpace: "nowrap",
               }}
             >
-              {isAuthenticated ? "Ir al panel" : "Crear cuenta gratis"}
+              {isAuthenticated ? "Ir al panel" : "Probar gratis"}
             </button>
           </div>
         </div>
@@ -857,7 +991,7 @@ export function PricingPage() {
             }}
           >
             <IconLightning size={13} color={C.accent} />
-            Prueba gratis 7 días · 3 créditos incluidos
+            Prueba gratis 7 días · sin tarjeta · 3 contactos incluidos
           </div>
           <h1
             style={{
@@ -884,6 +1018,21 @@ export function PricingPage() {
             Suscríbete por zonas, revela contactos de propietarios particulares
             y gestiona tu pipeline de captación. Sin sorpresas en la factura.
           </p>
+          <div className="mt-8 flex flex-col items-center gap-3">
+            <button
+              type="button"
+              onClick={handleGetStarted("hero")}
+              className="h-12 rounded-lg bg-accent px-7 text-[15px] font-semibold text-white shadow-[0_4px_12px_rgba(59,178,115,0.35)] transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              {isAuthenticated ? "Ir al panel" : "Empezar prueba gratis"}
+            </button>
+            {!isAuthenticated && (
+              <span className="text-sm text-slate-500">
+                Primero pruebas 7 días con 3 contactos. Después eliges plan, si
+                quieres seguir.
+              </span>
+            )}
+          </div>
         </section>
 
         {/* Plan Cards */}
@@ -934,6 +1083,9 @@ export function PricingPage() {
             ))}
           </div>
         </section>
+
+        <PlanFit onSelect={(id) => handlePlanSelect(id, "fit")} />
+        <ReturnAnchor />
 
         {/* Cómo funcionan los créditos */}
         <section
@@ -1100,6 +1252,13 @@ export function PricingPage() {
             </div>
           </div>
         </section>
+
+        <div className="bg-white">
+          <Faq
+            page="pricing"
+            ids={["credito", "prueba", "cancelar", "cambiar", "origen", "agencias"]}
+          />
+        </div>
 
         {/* Trial Banner */}
         <section

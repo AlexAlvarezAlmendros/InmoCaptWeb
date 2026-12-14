@@ -147,14 +147,14 @@ export async function sendWelcomeEmail(to: string): Promise<boolean> {
         "Tienes <strong>7 días y 3 créditos</strong> para probar InmoCapt, sin tarjeta. Cada crédito revela el teléfono de un propietario particular que vende su inmueble sin agencia.",
       )}
       ${paragraph("<strong>1. Elige tu zona.</strong> En el panel, pulsa «Añadir listas» y elige la de tu zona. La prueba incluye una.", 8)}
-      ${paragraph("<strong>2. Revela tus contactos.</strong> Dentro de la lista, filtra por precio o metros y pulsa «Revelar» en los inmuebles que encajen con tu cartera.", 8)}
+      ${paragraph("<strong>2. Revela tus contactos.</strong> Dentro de la lista, busca por calle o barrio, filtra por precio y pulsa «Revelar» en los inmuebles que encajen con tu cartera.", 8)}
       ${paragraph("<strong>3. Organiza la captación.</strong> Marca cada inmueble como contactado, captado o rechazado y añade tus notas.", 24)}
       ${primaryButton("Elegir mi zona", url)}
       ${note("¿No está tu zona? Desde el panel puedes pedir una lista nueva y te avisamos cuando esté lista.")}
     `),
     text: `Bienvenido a InmoCapt. Tienes 7 días y 3 créditos para probarlo, sin tarjeta.
 1. Elige tu zona: en el panel, pulsa «Añadir listas».
-2. Revela tus contactos: filtra por precio o metros y pulsa «Revelar».
+2. Revela tus contactos: busca por calle o barrio, filtra por precio y pulsa «Revelar».
 3. Organiza la captación: marca cada inmueble y añade notas.
 Empieza aquí: ${url}`,
   });
@@ -243,7 +243,7 @@ function renderTrialEmail(
           ${paragraph(where)}
           ${paragraph(
             list
-              ? "Entra en la lista, filtra por precio o metros y pulsa «Revelar» en el inmueble que más te interese."
+              ? "Entra en la lista, busca por calle o barrio, filtra por precio y pulsa «Revelar» en el inmueble que más te interese."
               : "Entra en el panel, pulsa «Añadir listas», elige tu zona y pulsa «Revelar» en el inmueble que más te interese.",
             24,
           )}

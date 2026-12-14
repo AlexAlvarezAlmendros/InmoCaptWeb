@@ -235,6 +235,15 @@ CREATE TABLE IF NOT EXISTS team_property_state (
   PRIMARY KEY (team_id, property_id)
 );
 
+-- Trial email sequence: one row per email sent, so no step goes out twice
+-- (see services/trialEmailJob.ts).
+CREATE TABLE IF NOT EXISTS trial_email_log (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  step TEXT NOT NULL,               -- activation, credits_used, ending, ended, winback
+  sent_at TEXT NOT NULL,            -- ISO timestamp
+  PRIMARY KEY (user_id, step)
+);
+
 -- Seed: initial plans. max_lists NULL = unlimited. price_cents in EUR cents.
 INSERT OR IGNORE INTO plans (id, name, price_cents, max_lists, monthly_credits, trial_duration_days, sort_order)
 VALUES

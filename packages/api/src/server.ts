@@ -8,6 +8,7 @@ import { ensureSystemUser, runMigrations } from "./config/database.js";
 import { registerRoutes } from "./routes/index.js";
 import { startTrialExpirationJob } from "./services/trialExpirationJob.js";
 import { startRenewalReminderJob } from "./services/renewalReminderJob.js";
+import { startTrialEmailJob } from "./services/trialEmailJob.js";
 
 // Extend FastifyRequest to include rawBody
 declare module "fastify" {
@@ -103,6 +104,9 @@ export async function buildApp() {
     };
     startTrialExpirationJob(jobLogger);
     startRenewalReminderJob(jobLogger);
+    // Marketing emails to real users: never from a dev machine, even when its
+    // .env points at the production database
+    if (env.NODE_ENV === "production") startTrialEmailJob(jobLogger);
   }
 
   // Health check

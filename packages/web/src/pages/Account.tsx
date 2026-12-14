@@ -325,11 +325,11 @@ export function AccountPage() {
               />
               <div>
                 <span className="text-sm font-medium text-slate-900 dark:text-white">
-                  Actualizaciones de listas
+                  Actualizaciones de listas y avisos de la prueba
                 </span>
                 <p className="text-sm text-slate-500">
-                  Recibe notificaciones cuando se actualicen tus listas
-                  suscritas
+                  Recibe un aviso cuando se actualicen tus listas y los
+                  recordatorios de tu prueba gratuita
                 </p>
               </div>
             </label>

@@ -124,7 +124,8 @@ uno nuevo obliga a declararlo primero, lo que evita que se cuelen variantes.
 | `dashboard_list_activate` | `list`, `plan`, `slots_used`, `source` |
 | `dashboard_list_activate_error` | `list`, `reason` |
 | `dashboard_swap_open` / `dashboard_swap_confirm` | `list`, `replaces`, `plan` |
-| `dashboard_upgrade_click` | `location` (`no_plan`, `no_slots`, `pending_changes`, `list_no_access`) |
+| `dashboard_upgrade_click` | `location` (`no_plan`, `no_slots`, `pending_changes`, `list_no_access`, `trial_ended`) |
+| `dashboard_trial_ended_view` | `reveals`, `has_list` (pantalla de fin de prueba; su botón dispara `plan_checkout_start` con `location: trial_ended`) |
 | `dashboard_checkout_success` | — |
 | `list_request_open` / `list_request_submit` / `list_request_error` | `source`, `has_notes`, `reason` |
 
@@ -179,6 +180,11 @@ uno nuevo obliga a declararlo primero, lo que evita que se cuelen variantes.
    `credits_purchase_success`.
 5. **Interés en la demo:** `demo_start` → `demo_state_change` →
    `landing_cta_click`.
+6. **Emails de la prueba → pago:** visitas con `utm_source=email` →
+   `plan_checkout_start` → `plan_checkout_success`. Los enlaces de los emails
+   llevan `utm_medium=lifecycle` y `utm_campaign` = `welcome`,
+   `trial_activation`, `trial_credits_used`, `trial_ending`, `trial_ended` o
+   `trial_winback` (secuencia en `packages/api/src/services/trialEmailJob.ts`).
 
 Segmentando cualquiera de ellos por el atributo `plan` o `role` se separa el
 comportamiento de clientes de pago, trial y cuentas internas de administración.

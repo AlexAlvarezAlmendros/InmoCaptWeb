@@ -324,6 +324,10 @@ export async function deleteUser(userId: string): Promise<void> {
       args: [userId],
     },
     {
+      sql: "DELETE FROM trial_email_log WHERE user_id = ?",
+      args: [userId],
+    },
+    {
       sql: "DELETE FROM users WHERE id = ?",
       args: [userId],
     },

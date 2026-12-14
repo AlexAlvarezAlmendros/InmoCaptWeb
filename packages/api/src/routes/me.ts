@@ -20,6 +20,7 @@ import {
 } from "../services/planService.js";
 import { getBalance } from "../services/creditService.js";
 import { getListOwnerId, getTeamView } from "../services/teamService.js";
+import { getTrialSummary } from "../services/trialEmailJob.js";
 import { stripe } from "../config/stripe.js";
 import { env } from "../config/env.js";
 import { zodValidate, updatePreferencesSchema } from "../schemas/validation.js";
@@ -173,10 +174,14 @@ export async function meRoutes(fastify: FastifyInstance) {
       // In a team, lists and scheduled list changes are the owner's
       const team = await getTeamView(userId);
       const listOwnerId = team?.ownerId ?? userId;
-      const [balance, lists, pending] = await Promise.all([
+      const trialEnded = userPlan.plan.id === "trial" && !userPlan.isActive;
+      const [balance, lists, pending, trialSummary] = await Promise.all([
         getBalance(userId),
         getUserListAccessIds(listOwnerId),
         getPendingListChanges(listOwnerId),
+        trialEnded
+          ? getTrialSummary(userId, userPlan.subscription.current_period_start)
+          : null,
       ]);
 
       return {
@@ -210,6 +215,8 @@ export async function meRoutes(fastify: FastifyInstance) {
                 memberCount: team.members.length,
               }
             : null,
+          // Only once the trial has ended: what the user got out of it
+          trialSummary,
         },
       };
     },
